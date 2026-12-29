@@ -3,7 +3,7 @@
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as pyspark_functions
 from pyspark.sql.types import StructType, StructField, IntegerType, DoubleType, StringType
-import os
+import os, glob, shutil
 
 
 # 1.1 nid & jid are kept as strings
@@ -33,7 +33,7 @@ custom_schema = StructType([
     StructField("RACE_ETHNICITY", StringType(), True),
 ])
 
-FILENAME = "spark/demographics.csv"
+FILENAME = "demographics.csv"
 
 if not os.path.exists(FILENAME):
     raise FileNotFoundError(f"'{FILENAME}' not found in current directory.")
@@ -100,3 +100,20 @@ dataframe_csv = dataframe_csv.withColumn(
 )
 
 dataframe_csv.show(10, truncate=True)
+
+output_dir = os.path.abspath("cleaned")
+output_path = f"file://{output_dir}"
+
+# 1. Write as a single CSV file
+dataframe_csv.coalesce(1).write.format("csv").mode("overwrite").option("header", "true").save(output_path)
+
+# 2. Find the generated part-*.csv file and rename it
+part_files = glob.glob(os.path.join(output_dir, "part-*.csv"))
+if part_files:
+    final_file = os.path.join(output_dir, "demographics_cleaned.csv")
+    shutil.move(part_files[0], final_file)
+    print(f"Saved cleaned file to: {final_file}")
+
+# 3. Optional: remove Spark's _SUCCESS marker and .crc files
+for extra in glob.glob(os.path.join(output_dir, "_SUCCESS*")) + glob.glob(os.path.join(output_dir, ".*.crc")):
+    os.remove(extra)
