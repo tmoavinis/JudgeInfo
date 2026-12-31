@@ -5,7 +5,8 @@ from pyspark.sql import functions as pyspark_functions
 from pyspark.sql.types import StructType, StructField, IntegerType, DoubleType, StringType
 import os, glob, shutil
 
-
+# helper function for saving tables to single file csvs
+# and not the jumbled mess that spark creates
 def save_table(df, folder_name):
     output_dir = os.path.abspath(os.path.join("output", folder_name))
     output_path = f"file://{output_dir}"
@@ -67,6 +68,9 @@ print("SparkSession initiated")
 
 dataframe = spark.read.csv(FILENAME, header=True, schema=custom_schema).toDF(*custom_schema.fieldNames())
 dataframe.show(5)
+
+# dataframes are named after the task they are for
+# check docs/spark_requirements.pdf to see each one
 
 df_2_1 = (
     dataframe

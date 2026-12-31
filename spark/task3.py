@@ -92,7 +92,6 @@ def write_batch_to_csv(batch_df, batch_id):
     # Skip empty batches
     if batch_df.isEmpty():
         return
-
     (
         batch_df.orderBy(pyspark_functions.col("judge_count").desc())
         .coalesce(1)
@@ -101,16 +100,13 @@ def write_batch_to_csv(batch_df, batch_id):
         .option("header", "true")
         .save(f"file://{output_dir}")
     )
-
     # Rename part-*.csv to a clean filename and remove extra Spark files
     part_files = glob.glob(os.path.join(output_dir, "part-*.csv"))
     if part_files:
         final_file = os.path.join(output_dir, "streaming.csv")
         shutil.move(part_files[0], final_file)
-
     for extra in glob.glob(os.path.join(output_dir, "_SUCCESS*")) + glob.glob(os.path.join(output_dir, ".*.crc")):
         os.remove(extra)
-
     print(f"[Batch {batch_id}] Updated streaming stats saved to {output_dir}/streaming.csv")
 
 query = (

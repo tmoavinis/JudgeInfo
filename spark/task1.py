@@ -30,7 +30,7 @@ custom_schema = StructType([
     StructField("DEATH_STATE", StringType(), True),
     # Misc data fields
     StructField("GENDER", StringType(), True),
-    StructField("RACE_ETHNICITY", StringType(), True),
+    StructField("RACE_ETHNICITY", StringType(), True)
 ])
 
 FILENAME = "demographics.csv"

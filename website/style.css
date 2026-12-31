@@ -1,0 +1,16 @@
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th, td {
+    border: 1px solid #333;
+    padding: 8px;
+    text-align: left;
+}
+
+/* Keeps the text inputs neatly fitted inside their cells */
+th input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+}
